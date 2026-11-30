@@ -13,6 +13,9 @@ collections:
   - name: cisco.ios
   - name: cisco.nxos
   - name: arista.eos
+  - name: https://github.com/gxc/infra.git
+    type: git
+    version: main
 
 roles:
   - name: ansible-lockdown.rhel10_stig
