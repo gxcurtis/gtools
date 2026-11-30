@@ -1,5 +1,11 @@
 ---
 
+ansi_reset: "{{ ansi_esc.format(ansi.style.reset) }}"
+bash_user: "{{ bash_esc.user }}"
+bash_host: "{{ bash_esc.host }}"
+bash_cwd: "{{ bash_esc.cwd }}"
+bash_symbol: "{{ bash_esc.prompt_symbol }}"
+
 bash_prompts:
   - name: RGB
     parts:
@@ -33,9 +39,16 @@ bash_prompts:
       - "{{ ansi_esc.format(ansi.fg.red) }}{{ bash_esc.host }}"
       - "{{ ansi_esc.format(ansi.fg.white) }}:"
       - "{{ ansi_esc.format(ansi.fg.blue) }}{{ bash_esc.cwd }}{{ bash_esc.newline }}"
-      - "{{ ansi_esc.format(ansi.fg.green) }}{{ bash_esc.prompt_symbol }}>"
+      - "{{ ansi_esc.format(ansi.fg.green) }}{{ bash_esc.user }} {{ bash_esc.prompt_symbol }}>"
       - "{{ ansi_esc.format(ansi.style.reset) }} "
-
+  - name: Oturp
+    parts:
+      - "[{{ ansi_esc.format(ansi.256.orange1) }}{{ bash_esc.user }}"
+      - "{{ ansi_reset }}@"
+      - "{{ ansi_esc.format(ansi.256.medium_turquoise) }}{{ bash_esc.host }}"
+      - "{{ ansi_reset }}:"
+      - "{{ ansi_esc.format(ansi.256.medium_purple) }}{{ bash_esc.cwd }}"
+      - "{{ ansi_reset }}]{{ bash_esc.prompt_symbol }}> "
 
 # Virtual tty $TERM=linux
 default_prompt:
