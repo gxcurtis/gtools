@@ -76,7 +76,7 @@ partition_device() {
     set 1 bios_grub on \
     mkpart UEFI fat32 3MiB 515MiB \
     set 2 esp on \
-    mkpart DATA ext4 515MiB 100% \
+    mkpart "$DATA_LABEL" ext4 515MiB 100% \
     print
 
   if [[ "$device" =~ [0-9]$ ]]; then
