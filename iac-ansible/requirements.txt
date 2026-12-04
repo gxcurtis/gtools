@@ -1,0 +1,9 @@
+ansible
+jmespath
+lxml
+netaddr
+paramiko
+passlib
+requests
+python-gitlab
+py-pure-
