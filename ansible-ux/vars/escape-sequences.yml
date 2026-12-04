@@ -1,341 +1,598 @@
 ---
-# TODO: Refactor prompt building
-
-bash_esc:
-  user: '\u'
-  host: '\h'
-  date: '\d'
-  time_hm: '\A'
-  time_hms: '\t'
-  full_cwd: '\w'
-  cwd: '\W'
-  newline: '\n'
-  prompt_symbol: '\$'
+bash_user: '\u'
+bash_host: '\h'
+bash_date: '\d'
+bash_time: '\A'
+bash_time_full: '\t'
+bash_cwd: '\W'
+bash_cwd_full: '\w'
+bash_newline: '\n'
+bash_prompt_symbol: '\$'
 
 # Curly braces '{}' act as placeholder 
 ansi_esc: '\[\033[{}m\]'
 
-ansi:
-  style:
-    reset: '0'
-    bold: '1'
-    dim: '2'
-    italic: '3'
-    underline: '4'
-    slow_blink: '5'
-    fast_blink: '6'
-    reverse: '7'
-    hidden: '8'
-    strikethru: '9'
+ansi_fg:
+  black: "{{ ansi_esc.format(30) }}"
+  red: "{{ ansi_esc.format(31) }}"
+  green: "{{ ansi_esc.format(32) }}"
+  yellow: "{{ ansi_esc.format(33) }}"
+  blue: "{{ ansi_esc.format(34) }}"
+  magenta: "{{ ansi_esc.format(35) }}"
+  cyan: "{{ ansi_esc.format(36) }}"
+  white: "{{ ansi_esc.format(37) }}"
+  default: "{{ ansi_esc.format(39) }}"
+  bright_black: "{{ ansi_esc.format(90) }}"
+  bright_red: "{{ ansi_esc.format(91) }}"
+  bright_green: "{{ ansi_esc.format(92) }}"
+  bright_yellow: "{{ ansi_esc.format(93) }}"
+  bright_blue: "{{ ansi_esc.format(94) }}"
+  bright_magenta: "{{ ansi_esc.format(95) }}"
+  bright_cyan: "{{ ansi_esc.format(96) }}"
+  bright_white: "{{ ansi_esc.format(97) }}"
 
-  fg:
-    black: '30'
-    red: '31'
-    green: '32'
-    yellow: '33'
-    blue: '34'
-    magenta: '35'
-    cyan: '36'
-    white: '37'
-    default: '39'
-    bright_black: '90'
-    bright_red: '91'
-    bright_green: '92'
-    bright_yellow: '93'
-    bright_blue: '94'
-    bright_magenta: '95'
-    bright_cyan: '96'
-    bright_white: '97'
+ansi_bg:
+  black: "{{ ansi_esc.format(40) }}"
+  red: "{{ ansi_esc.format(41) }}"
+  green: "{{ ansi_esc.format(42) }}"
+  yellow: "{{ ansi_esc.format(43) }}"
+  blue: "{{ ansi_esc.format(44) }}"
+  magenta: "{{ ansi_esc.format(45) }}"
+  cyan: "{{ ansi_esc.format(46) }}"
+  white: "{{ ansi_esc.format(47) }}"
+  default: "{{ ansi_esc.format(49) }}"
+  bright_black: "{{ ansi_esc.format(100) }}"
+  bright_red: "{{ ansi_esc.format(101) }}"
+  bright_green: "{{ ansi_esc.format(102) }}"
+  bright_yellow: "{{ ansi_esc.format(103) }}"
+  bright_blue: "{{ ansi_esc.format(104) }}"
+  bright_magenta: "{{ ansi_esc.format(105) }}"
+  bright_cyan: "{{ ansi_esc.format(106) }}"
+  bright_white: "{{ ansi_esc.format(107) }}"
 
-  bg:
-    black: '40'
-    red: '41'
-    green: '42'
-    yellow: '43'
-    blue: '44'
-    magenta: '45'
-    cyan: '46'
-    white: '47'
-    default: '49'
-    bright_black: '100'
-    bright_red: '101'
-    bright_green: '102'
-    bright_yellow: '103'
-    bright_blue: '104'
-    bright_magenta: '105'
-    bright_cyan: '106'
-    bright_white: '107'
+ansi_style:
+  reset: "{{ ansi_esc.format(0) }}"
+  bold: "{{ ansi_esc.format(1) }}"
+  dim: "{{ ansi_esc.format(2) }}"
+  italic: "{{ ansi_esc.format(3) }}"
+  underline: "{{ ansi_esc.format(4) }}"
+  slow_blink: "{{ ansi_esc.format(5) }}"
+  fast_blink: "{{ ansi_esc.format(6) }}"
+  reverse: "{{ ansi_esc.format(7) }}"
+  hidden: "{{ ansi_esc.format(8) }}"
+  strikethru: "{{ ansi_esc.format(9) }}"
 
-  256:
-    # Standard colors: 0-15
-    black: '38;5;0'
-    maroon: '38;5;1'
-    green: '38;5;2'
-    olive: '38;5;3'
-    navy: '38;5;4'
-    purple: '38;5;5'
-    teal: '38;5;6'
-    silver: '38;5;7'
-    grey: '38;5;8'
-    red: '38;5;9'
-    lime: '38;5;10'
-    yellow: '38;5;11'
-    blue: '38;5;12'
-    fuchsia: '38;5;13'
-    aqua: '38;5;14'
-    white: '38;5;15'
+ansi_fg256:
+  # Standard colors: 0-15
+  black: "{{ ansi_esc.format('38;5;0') }}"
+  maroon: "{{ ansi_esc.format('38;5;1') }}"
+  green: "{{ ansi_esc.format('38;5;2') }}"
+  olive: "{{ ansi_esc.format('38;5;3') }}"
+  navy: "{{ ansi_esc.format('38;5;4') }}"
+  purple: "{{ ansi_esc.format('38;5;5') }}"
+  teal: "{{ ansi_esc.format('38;5;6') }}"
+  silver: "{{ ansi_esc.format('38;5;7') }}"
+  grey: "{{ ansi_esc.format('38;5;8') }}"
+  red: "{{ ansi_esc.format('38;5;9') }}"
+  lime: "{{ ansi_esc.format('38;5;10') }}"
+  yellow: "{{ ansi_esc.format('38;5;11') }}"
+  blue: "{{ ansi_esc.format('38;5;12') }}"
+  fuchsia: "{{ ansi_esc.format('38;5;13') }}"
+  aqua: "{{ ansi_esc.format('38;5;14') }}"
+  white: "{{ ansi_esc.format('38;5;15') }}"
 
-    # 6x6x6 RGB color cube: 16-231
-    grey0: '38;5;16'
-    navy_blue: '38;5;17'
-    dark_blue: '38;5;18'
-    blue3_a: '38;5;19'
-    blue3_b: '38;5;20'
-    blue1: '38;5;21'
-    dark_green: '38;5;22'
-    deep_sky_blue4_a: '38;5;23'
-    deep_sky_blue4_b: '38;5;24'
-    deep_sky_blue4_c: '38;5;25'
-    dodger_blue3: '38;5;26'
-    dodger_blue2: '38;5;27'
-    green4: '38;5;28'
-    spring_green4: '38;5;29'
-    turquoise4: '38;5;30'
-    deep_sky_blue3_a: '38;5;31'
-    deep_sky_blue3_b: '38;5;32'
-    dodger_blue1: '38;5;33'
-    green3_a: '38;5;34'
-    spring_green3_a: '38;5;35'
-    dark_cyan: '38;5;36'
-    light_sea_green: '38;5;37'
-    deep_sky_blue2: '38;5;38'
-    deep_sky_blue1: '38;5;39'
-    green3_b: '38;5;40'
-    spring_green3_b: '38;5;41'
-    spring_green2_a: '38;5;42'
-    cyan3: '38;5;43'
-    dark_turquoise: '38;5;44'
-    turquoise2: '38;5;45'
-    green1: '38;5;46'
-    spring_green2_b: '38;5;47'
-    spring_green1: '38;5;48'
-    medium_spring_green: '38;5;49'
-    cyan2: '38;5;50'
-    cyan1: '38;5;51'
-    dark_red_a: '38;5;52'
-    deep_pink4_a: '38;5;53'
-    purple4_a: '38;5;54'
-    purple4_b: '38;5;55'
-    purple3: '38;5;56'
-    blue_violet: '38;5;57'
-    orange4_a: '38;5;58'
-    grey37: '38;5;59'
-    medium_purple4: '38;5;60'
-    slate_blue3_a: '38;5;61'
-    slate_blue3_b: '38;5;62'
-    royal_blue1: '38;5;63'
-    chartreuse4: '38;5;64'
-    dark_sea_green4_a: '38;5;65'
-    pale_turquoise4: '38;5;66'
-    steel_blue: '38;5;67'
-    steel_blue3: '38;5;68'
-    cornflower_blue: '38;5;69'
-    chartreuse3_a: '38;5;70'
-    dark_sea_green4_b: '38;5;71'
-    cadet_blue_a: '38;5;72'
-    cadet_blue_b: '38;5;73'
-    sky_blue3: '38;5;74'
-    steel_blue1_a: '38;5;75'
-    chartreuse3_b: '38;5;76'
-    pale_green3_a: '38;5;77'
-    sea_green3: '38;5;78'
-    aquamarine3: '38;5;79'
-    medium_turquoise: '38;5;80'
-    steel_blue1_b: '38;5;81'
-    chartreuse2_a: '38;5;82'
-    sea_green2: '38;5;83'
-    sea_green1_a: '38;5;84'
-    sea_green1_b: '38;5;85'
-    aquamarine1_a: '38;5;86'
-    dark_slate_gray2: '38;5;87'
-    dark_red_b: '38;5;88'
-    deep_pink4_b: '38;5;89'
-    dark_magenta_a: '38;5;90'
-    dark_magenta_b: '38;5;91'
-    dark_violet_a: '38;5;92'
-    purple_a: '38;5;93'
-    orange4_b: '38;5;94'
-    light_pink4: '38;5;95'
-    plum4: '38;5;96'
-    medium_purple3_a: '38;5;97'
-    medium_purple3_b: '38;5;98'
-    slate_blue1: '38;5;99'
-    yellow4_a: '38;5;100'
-    wheat4: '38;5;101'
-    grey53: '38;5;102'
-    light_slate_grey: '38;5;103'
-    medium_purple: '38;5;104'
-    light_slate_blue: '38;5;105'
-    yellow4_b: '38;5;106'
-    dark_olive_green3_a: '38;5;107'
-    dark_sea_green: '38;5;108'
-    light_sky_blue3_a: '38;5;109'
-    light_sky_blue3_b: '38;5;110'
-    sky_blue2: '38;5;111'
-    chartreuse2_b: '38;5;112'
-    dark_olive_green3_b: '38;5;113'
-    pale_green3_b: '38;5;114'
-    dark_sea_green3_a: '38;5;115'
-    dark_slate_gray3: '38;5;116'
-    sky_blue1: '38;5;117'
-    chartreuse1: '38;5;118'
-    light_green_a: '38;5;119'
-    light_green_b: '38;5;120'
-    pale_green1_a: '38;5;121'
-    aquamarine1_b: '38;5;122'
-    dark_slate_gray1: '38;5;123'
-    red3_a: '38;5;124'
-    deep_pink4_c: '38;5;125'
-    medium_violet_red: '38;5;126'
-    magenta3_a: '38;5;127'
-    dark_violet_b: '38;5;128'
-    purple_b: '38;5;129'
-    dark_orange3_a: '38;5;130'
-    indian_red_a: '38;5;131'
-    hot_pink3_a: '38;5;132'
-    medium_orchid3: '38;5;133'
-    medium_orchid: '38;5;134'
-    medium_purple2_a: '38;5;135'
-    dark_goldenrod: '38;5;136'
-    light_salmon3_a: '38;5;137'
-    rosy_brown: '38;5;138'
-    grey63: '38;5;139'
-    medium_purple2_b: '38;5;140'
-    medium_purple1: '38;5;141'
-    gold3_a: '38;5;142'
-    dark_khaki: '38;5;143'
-    navajo_white3: '38;5;144'
-    grey69: '38;5;145'
-    light_steel_blue3: '38;5;146'
-    light_steel_blue: '38;5;147'
-    yellow3_a: '38;5;148'
-    dark_olive_green3_c: '38;5;149'
-    dark_sea_green3_b: '38;5;150'
-    dark_sea_green2_a: '38;5;151'
-    light_cyan3: '38;5;152'
-    light_sky_blue1: '38;5;153'
-    green_yellow: '38;5;154'
-    dark_olive_green2: '38;5;155'
-    pale_green1_b: '38;5;156'
-    dark_sea_green2_b: '38;5;157'
-    dark_sea_green1_a: '38;5;158'
-    pale_turquoise1: '38;5;159'
-    red3_b: '38;5;160'
-    deep_pink3_a: '38;5;161'
-    deep_pink3_b: '38;5;162'
-    magenta3_b: '38;5;163'
-    magenta3_c: '38;5;164'
-    magenta2_a: '38;5;165'
-    dark_orange3_b: '38;5;166'
-    indian_red_b: '38;5;167'
-    hot_pink3_b: '38;5;168'
-    hot_pink2: '38;5;169'
-    orchid: '38;5;170'
-    medium_orchid1_a: '38;5;171'
-    orange3: '38;5;172'
-    light_salmon3_b: '38;5;173'
-    light_pink3: '38;5;174'
-    pink3: '38;5;175'
-    plum3: '38;5;176'
-    violet: '38;5;177'
-    gold3_b: '38;5;178'
-    light_goldenrod3: '38;5;179'
-    tan: '38;5;180'
-    misty_rose3: '38;5;181'
-    thistle3: '38;5;182'
-    plum2: '38;5;183'
-    yellow3_b: '38;5;184'
-    khaki3: '38;5;185'
-    light_goldenrod2_a: '38;5;186'
-    light_yellow3: '38;5;187'
-    grey84: '38;5;188'
-    light_steel_blue1: '38;5;189'
-    yellow2: '38;5;190'
-    dark_olive_green1_a: '38;5;191'
-    dark_olive_green1_b: '38;5;192'
-    dark_sea_green1_b: '38;5;193'
-    honeydew2: '38;5;194'
-    light_cyan1: '38;5;195'
-    red1: '38;5;196'
-    deep_pink2: '38;5;197'
-    deep_pink1_a: '38;5;198'
-    deep_pink1_b: '38;5;199'
-    magenta2_b: '38;5;200'
-    magenta1: '38;5;201'
-    orange_red1: '38;5;202'
-    indian_red1_a: '38;5;203'
-    indian_red1_b: '38;5;204'
-    hot_pink_a: '38;5;205'
-    hot_pink_b: '38;5;206'
-    medium_orchid1_b: '38;5;207'
-    dark_orange: '38;5;208'
-    salmon1: '38;5;209'
-    light_coral: '38;5;210'
-    pale_violet_red1: '38;5;211'
-    orchid2: '38;5;212'
-    orchid1: '38;5;213'
-    orange1: '38;5;214'
-    sandy_brown: '38;5;215'
-    light_salmon1: '38;5;216'
-    light_pink1: '38;5;217'
-    pink1: '38;5;218'
-    plum1: '38;5;219'
-    gold1: '38;5;220'
-    light_goldenrod2_b: '38;5;221'
-    light_goldenrod2_c: '38;5;222'
-    navajo_white1: '38;5;223'
-    misty_rose1: '38;5;224'
-    thistle1: '38;5;225'
-    yellow1: '38;5;226'
-    light_goldenrod1: '38;5;227'
-    khaki1: '38;5;228'
-    wheat1: '38;5;229'
-    cornsilk1: '38;5;230'
-    grey100: '38;5;231'
+  # 6x6x6 RGB color cube: 16-231
+  grey0: "{{ ansi_esc.format('38;5;16') }}"
+  navy_blue: "{{ ansi_esc.format('38;5;17') }}"
+  dark_blue: "{{ ansi_esc.format('38;5;18') }}"
+  blue3_a: "{{ ansi_esc.format('38;5;19') }}"
+  blue3_b: "{{ ansi_esc.format('38;5;20') }}"
+  blue1: "{{ ansi_esc.format('38;5;21') }}"
+  dark_green: "{{ ansi_esc.format('38;5;22') }}"
+  deep_sky_blue4_a: "{{ ansi_esc.format('38;5;23') }}"
+  deep_sky_blue4_b: "{{ ansi_esc.format('38;5;24') }}"
+  deep_sky_blue4_c: "{{ ansi_esc.format('38;5;25') }}"
+  dodger_blue3: "{{ ansi_esc.format('38;5;26') }}"
+  dodger_blue2: "{{ ansi_esc.format('38;5;27') }}"
+  green4: "{{ ansi_esc.format('38;5;28') }}"
+  spring_green4: "{{ ansi_esc.format('38;5;29') }}"
+  turquoise4: "{{ ansi_esc.format('38;5;30') }}"
+  deep_sky_blue3_a: "{{ ansi_esc.format('38;5;31') }}"
+  deep_sky_blue3_b: "{{ ansi_esc.format('38;5;32') }}"
+  dodger_blue1: "{{ ansi_esc.format('38;5;33') }}"
+  green3_a: "{{ ansi_esc.format('38;5;34') }}"
+  spring_green3_a: "{{ ansi_esc.format('38;5;35') }}"
+  dark_cyan: "{{ ansi_esc.format('38;5;36') }}"
+  light_sea_green: "{{ ansi_esc.format('38;5;37') }}"
+  deep_sky_blue2: "{{ ansi_esc.format('38;5;38') }}"
+  deep_sky_blue1: "{{ ansi_esc.format('38;5;39') }}"
+  green3_b: "{{ ansi_esc.format('38;5;40') }}"
+  spring_green3_b: "{{ ansi_esc.format('38;5;41') }}"
+  spring_green2_a: "{{ ansi_esc.format('38;5;42') }}"
+  cyan3: "{{ ansi_esc.format('38;5;43') }}"
+  dark_turquoise: "{{ ansi_esc.format('38;5;44') }}"
+  turquoise2: "{{ ansi_esc.format('38;5;45') }}"
+  green1: "{{ ansi_esc.format('38;5;46') }}"
+  spring_green2_b: "{{ ansi_esc.format('38;5;47') }}"
+  spring_green1: "{{ ansi_esc.format('38;5;48') }}"
+  medium_spring_green: "{{ ansi_esc.format('38;5;49') }}"
+  cyan2: "{{ ansi_esc.format('38;5;50') }}"
+  cyan1: "{{ ansi_esc.format('38;5;51') }}"
+  dark_red_a: "{{ ansi_esc.format('38;5;52') }}"
+  deep_pink4_a: "{{ ansi_esc.format('38;5;53') }}"
+  purple4_a: "{{ ansi_esc.format('38;5;54') }}"
+  purple4_b: "{{ ansi_esc.format('38;5;55') }}"
+  purple3: "{{ ansi_esc.format('38;5;56') }}"
+  blue_violet: "{{ ansi_esc.format('38;5;57') }}"
+  orange4_a: "{{ ansi_esc.format('38;5;58') }}"
+  grey37: "{{ ansi_esc.format('38;5;59') }}"
+  medium_purple4: "{{ ansi_esc.format('38;5;60') }}"
+  slate_blue3_a: "{{ ansi_esc.format('38;5;61') }}"
+  slate_blue3_b: "{{ ansi_esc.format('38;5;62') }}"
+  royal_blue1: "{{ ansi_esc.format('38;5;63') }}"
+  chartreuse4: "{{ ansi_esc.format('38;5;64') }}"
+  dark_sea_green4_a: "{{ ansi_esc.format('38;5;65') }}"
+  pale_turquoise4: "{{ ansi_esc.format('38;5;66') }}"
+  steel_blue: "{{ ansi_esc.format('38;5;67') }}"
+  steel_blue3: "{{ ansi_esc.format('38;5;68') }}"
+  cornflower_blue: "{{ ansi_esc.format('38;5;69') }}"
+  chartreuse3_a: "{{ ansi_esc.format('38;5;70') }}"
+  dark_sea_green4_b: "{{ ansi_esc.format('38;5;71') }}"
+  cadet_blue_a: "{{ ansi_esc.format('38;5;72') }}"
+  cadet_blue_b: "{{ ansi_esc.format('38;5;73') }}"
+  sky_blue3: "{{ ansi_esc.format('38;5;74') }}"
+  steel_blue1_a: "{{ ansi_esc.format('38;5;75') }}"
+  chartreuse3_b: "{{ ansi_esc.format('38;5;76') }}"
+  pale_green3_a: "{{ ansi_esc.format('38;5;77') }}"
+  sea_green3: "{{ ansi_esc.format('38;5;78') }}"
+  aquamarine3: "{{ ansi_esc.format('38;5;79') }}"
+  medium_turquoise: "{{ ansi_esc.format('38;5;80') }}"
+  steel_blue1_b: "{{ ansi_esc.format('38;5;81') }}"
+  chartreuse2_a: "{{ ansi_esc.format('38;5;82') }}"
+  sea_green2: "{{ ansi_esc.format('38;5;83') }}"
+  sea_green1_a: "{{ ansi_esc.format('38;5;84') }}"
+  sea_green1_b: "{{ ansi_esc.format('38;5;85') }}"
+  aquamarine1_a: "{{ ansi_esc.format('38;5;86') }}"
+  dark_slate_gray2: "{{ ansi_esc.format('38;5;87') }}"
+  dark_red_b: "{{ ansi_esc.format('38;5;88') }}"
+  deep_pink4_b: "{{ ansi_esc.format('38;5;89') }}"
+  dark_magenta_a: "{{ ansi_esc.format('38;5;90') }}"
+  dark_magenta_b: "{{ ansi_esc.format('38;5;91') }}"
+  dark_violet_a: "{{ ansi_esc.format('38;5;92') }}"
+  purple_a: "{{ ansi_esc.format('38;5;93') }}"
+  orange4_b: "{{ ansi_esc.format('38;5;94') }}"
+  light_pink4: "{{ ansi_esc.format('38;5;95') }}"
+  plum4: "{{ ansi_esc.format('38;5;96') }}"
+  medium_purple3_a: "{{ ansi_esc.format('38;5;97') }}"
+  medium_purple3_b: "{{ ansi_esc.format('38;5;98') }}"
+  slate_blue1: "{{ ansi_esc.format('38;5;99') }}"
+  yellow4_a: "{{ ansi_esc.format('38;5;100') }}"
+  wheat4: "{{ ansi_esc.format('38;5;101') }}"
+  grey53: "{{ ansi_esc.format('38;5;102') }}"
+  light_slate_grey: "{{ ansi_esc.format('38;5;103') }}"
+  medium_purple: "{{ ansi_esc.format('38;5;104') }}"
+  light_slate_blue: "{{ ansi_esc.format('38;5;105') }}"
+  yellow4_b: "{{ ansi_esc.format('38;5;106') }}"
+  dark_olive_green3_a: "{{ ansi_esc.format('38;5;107') }}"
+  dark_sea_green: "{{ ansi_esc.format('38;5;108') }}"
+  light_sky_blue3_a: "{{ ansi_esc.format('38;5;109') }}"
+  light_sky_blue3_b: "{{ ansi_esc.format('38;5;110') }}"
+  sky_blue2: "{{ ansi_esc.format('38;5;111') }}"
+  chartreuse2_b: "{{ ansi_esc.format('38;5;112') }}"
+  dark_olive_green3_b: "{{ ansi_esc.format('38;5;113') }}"
+  pale_green3_b: "{{ ansi_esc.format('38;5;114') }}"
+  dark_sea_green3_a: "{{ ansi_esc.format('38;5;115') }}"
+  dark_slate_gray3: "{{ ansi_esc.format('38;5;116') }}"
+  sky_blue1: "{{ ansi_esc.format('38;5;117') }}"
+  chartreuse1: "{{ ansi_esc.format('38;5;118') }}"
+  light_green_a: "{{ ansi_esc.format('38;5;119') }}"
+  light_green_b: "{{ ansi_esc.format('38;5;120') }}"
+  pale_green1_a: "{{ ansi_esc.format('38;5;121') }}"
+  aquamarine1_b: "{{ ansi_esc.format('38;5;122') }}"
+  dark_slate_gray1: "{{ ansi_esc.format('38;5;123') }}"
+  red3_a: "{{ ansi_esc.format('38;5;124') }}"
+  deep_pink4_c: "{{ ansi_esc.format('38;5;125') }}"
+  medium_violet_red: "{{ ansi_esc.format('38;5;126') }}"
+  magenta3_a: "{{ ansi_esc.format('38;5;127') }}"
+  dark_violet_b: "{{ ansi_esc.format('38;5;128') }}"
+  purple_b: "{{ ansi_esc.format('38;5;129') }}"
+  dark_orange3_a: "{{ ansi_esc.format('38;5;130') }}"
+  indian_red_a: "{{ ansi_esc.format('38;5;131') }}"
+  hot_pink3_a: "{{ ansi_esc.format('38;5;132') }}"
+  medium_orchid3: "{{ ansi_esc.format('38;5;133') }}"
+  medium_orchid: "{{ ansi_esc.format('38;5;134') }}"
+  medium_purple2_a: "{{ ansi_esc.format('38;5;135') }}"
+  dark_goldenrod: "{{ ansi_esc.format('38;5;136') }}"
+  light_salmon3_a: "{{ ansi_esc.format('38;5;137') }}"
+  rosy_brown: "{{ ansi_esc.format('38;5;138') }}"
+  grey63: "{{ ansi_esc.format('38;5;139') }}"
+  medium_purple2_b: "{{ ansi_esc.format('38;5;140') }}"
+  medium_purple1: "{{ ansi_esc.format('38;5;141') }}"
+  gold3_a: "{{ ansi_esc.format('38;5;142') }}"
+  dark_khaki: "{{ ansi_esc.format('38;5;143') }}"
+  navajo_white3: "{{ ansi_esc.format('38;5;144') }}"
+  grey69: "{{ ansi_esc.format('38;5;145') }}"
+  light_steel_blue3: "{{ ansi_esc.format('38;5;146') }}"
+  light_steel_blue: "{{ ansi_esc.format('38;5;147') }}"
+  yellow3_a: "{{ ansi_esc.format('38;5;148') }}"
+  dark_olive_green3_c: "{{ ansi_esc.format('38;5;149') }}"
+  dark_sea_green3_b: "{{ ansi_esc.format('38;5;150') }}"
+  dark_sea_green2_a: "{{ ansi_esc.format('38;5;151') }}"
+  light_cyan3: "{{ ansi_esc.format('38;5;152') }}"
+  light_sky_blue1: "{{ ansi_esc.format('38;5;153') }}"
+  green_yellow: "{{ ansi_esc.format('38;5;154') }}"
+  dark_olive_green2: "{{ ansi_esc.format('38;5;155') }}"
+  pale_green1_b: "{{ ansi_esc.format('38;5;156') }}"
+  dark_sea_green2_b: "{{ ansi_esc.format('38;5;157') }}"
+  dark_sea_green1_a: "{{ ansi_esc.format('38;5;158') }}"
+  pale_turquoise1: "{{ ansi_esc.format('38;5;159') }}"
+  red3_b: "{{ ansi_esc.format('38;5;160') }}"
+  deep_pink3_a: "{{ ansi_esc.format('38;5;161') }}"
+  deep_pink3_b: "{{ ansi_esc.format('38;5;162') }}"
+  magenta3_b: "{{ ansi_esc.format('38;5;163') }}"
+  magenta3_c: "{{ ansi_esc.format('38;5;164') }}"
+  magenta2_a: "{{ ansi_esc.format('38;5;165') }}"
+  dark_orange3_b: "{{ ansi_esc.format('38;5;166') }}"
+  indian_red_b: "{{ ansi_esc.format('38;5;167') }}"
+  hot_pink3_b: "{{ ansi_esc.format('38;5;168') }}"
+  hot_pink2: "{{ ansi_esc.format('38;5;169') }}"
+  orchid: "{{ ansi_esc.format('38;5;170') }}"
+  medium_orchid1_a: "{{ ansi_esc.format('38;5;171') }}"
+  orange3: "{{ ansi_esc.format('38;5;172') }}"
+  light_salmon3_b: "{{ ansi_esc.format('38;5;173') }}"
+  light_pink3: "{{ ansi_esc.format('38;5;174') }}"
+  pink3: "{{ ansi_esc.format('38;5;175') }}"
+  plum3: "{{ ansi_esc.format('38;5;176') }}"
+  violet: "{{ ansi_esc.format('38;5;177') }}"
+  gold3_b: "{{ ansi_esc.format('38;5;178') }}"
+  light_goldenrod3: "{{ ansi_esc.format('38;5;179') }}"
+  tan: "{{ ansi_esc.format('38;5;180') }}"
+  misty_rose3: "{{ ansi_esc.format('38;5;181') }}"
+  thistle3: "{{ ansi_esc.format('38;5;182') }}"
+  plum2: "{{ ansi_esc.format('38;5;183') }}"
+  yellow3_b: "{{ ansi_esc.format('38;5;184') }}"
+  khaki3: "{{ ansi_esc.format('38;5;185') }}"
+  light_goldenrod2_a: "{{ ansi_esc.format('38;5;186') }}"
+  light_yellow3: "{{ ansi_esc.format('38;5;187') }}"
+  grey84: "{{ ansi_esc.format('38;5;188') }}"
+  light_steel_blue1: "{{ ansi_esc.format('38;5;189') }}"
+  yellow2: "{{ ansi_esc.format('38;5;190') }}"
+  dark_olive_green1_a: "{{ ansi_esc.format('38;5;191') }}"
+  dark_olive_green1_b: "{{ ansi_esc.format('38;5;192') }}"
+  dark_sea_green1_b: "{{ ansi_esc.format('38;5;193') }}"
+  honeydew2: "{{ ansi_esc.format('38;5;194') }}"
+  light_cyan1: "{{ ansi_esc.format('38;5;195') }}"
+  red1: "{{ ansi_esc.format('38;5;196') }}"
+  deep_pink2: "{{ ansi_esc.format('38;5;197') }}"
+  deep_pink1_a: "{{ ansi_esc.format('38;5;198') }}"
+  deep_pink1_b: "{{ ansi_esc.format('38;5;199') }}"
+  magenta2_b: "{{ ansi_esc.format('38;5;200') }}"
+  magenta1: "{{ ansi_esc.format('38;5;201') }}"
+  orange_red1: "{{ ansi_esc.format('38;5;202') }}"
+  indian_red1_a: "{{ ansi_esc.format('38;5;203') }}"
+  indian_red1_b: "{{ ansi_esc.format('38;5;204') }}"
+  hot_pink_a: "{{ ansi_esc.format('38;5;205') }}"
+  hot_pink_b: "{{ ansi_esc.format('38;5;206') }}"
+  medium_orchid1_b: "{{ ansi_esc.format('38;5;207') }}"
+  dark_orange: "{{ ansi_esc.format('38;5;208') }}"
+  salmon1: "{{ ansi_esc.format('38;5;209') }}"
+  light_coral: "{{ ansi_esc.format('38;5;210') }}"
+  pale_violet_red1: "{{ ansi_esc.format('38;5;211') }}"
+  orchid2: "{{ ansi_esc.format('38;5;212') }}"
+  orchid1: "{{ ansi_esc.format('38;5;213') }}"
+  orange1: "{{ ansi_esc.format('38;5;214') }}"
+  sandy_brown: "{{ ansi_esc.format('38;5;215') }}"
+  light_salmon1: "{{ ansi_esc.format('38;5;216') }}"
+  light_pink1: "{{ ansi_esc.format('38;5;217') }}"
+  pink1: "{{ ansi_esc.format('38;5;218') }}"
+  plum1: "{{ ansi_esc.format('38;5;219') }}"
+  gold1: "{{ ansi_esc.format('38;5;220') }}"
+  light_goldenrod2_b: "{{ ansi_esc.format('38;5;221') }}"
+  light_goldenrod2_c: "{{ ansi_esc.format('38;5;222') }}"
+  navajo_white1: "{{ ansi_esc.format('38;5;223') }}"
+  misty_rose1: "{{ ansi_esc.format('38;5;224') }}"
+  thistle1: "{{ ansi_esc.format('38;5;225') }}"
+  yellow1: "{{ ansi_esc.format('38;5;226') }}"
+  light_goldenrod1: "{{ ansi_esc.format('38;5;227') }}"
+  khaki1: "{{ ansi_esc.format('38;5;228') }}"
+  wheat1: "{{ ansi_esc.format('38;5;229') }}"
+  cornsilk1: "{{ ansi_esc.format('38;5;230') }}"
+  grey100: "{{ ansi_esc.format('38;5;231') }}"
 
-    # Grayscale ramp: 232-255
-    grey3: '38;5;232'
-    grey7: '38;5;233'
-    grey11: '38;5;234'
-    grey15: '38;5;235'
-    grey19: '38;5;236'
-    grey23: '38;5;237'
-    grey27: '38;5;238'
-    grey30: '38;5;239'
-    grey35: '38;5;240'
-    grey39: '38;5;241'
-    grey42: '38;5;242'
-    grey46: '38;5;243'
-    grey50: '38;5;244'
-    grey54: '38;5;245'
-    grey58: '38;5;246'
-    grey62: '38;5;247'
-    grey66: '38;5;248'
-    grey70: '38;5;249'
-    grey74: '38;5;250'
-    grey78: '38;5;251'
-    grey82: '38;5;252'
-    grey85: '38;5;253'
-    grey89: '38;5;254'
-    grey93: '38;5;255'
+  # Grayscale ramp: 232-255
+  grey3: "{{ ansi_esc.format('38;5;232') }}"
+  grey7: "{{ ansi_esc.format('38;5;233') }}"
+  grey11: "{{ ansi_esc.format('38;5;234') }}"
+  grey15: "{{ ansi_esc.format('38;5;235') }}"
+  grey19: "{{ ansi_esc.format('38;5;236') }}"
+  grey23: "{{ ansi_esc.format('38;5;237') }}"
+  grey27: "{{ ansi_esc.format('38;5;238') }}"
+  grey30: "{{ ansi_esc.format('38;5;239') }}"
+  grey35: "{{ ansi_esc.format('38;5;240') }}"
+  grey39: "{{ ansi_esc.format('38;5;241') }}"
+  grey42: "{{ ansi_esc.format('38;5;242') }}"
+  grey46: "{{ ansi_esc.format('38;5;243') }}"
+  grey50: "{{ ansi_esc.format('38;5;244') }}"
+  grey54: "{{ ansi_esc.format('38;5;245') }}"
+  grey58: "{{ ansi_esc.format('38;5;246') }}"
+  grey62: "{{ ansi_esc.format('38;5;247') }}"
+  grey66: "{{ ansi_esc.format('38;5;248') }}"
+  grey70: "{{ ansi_esc.format('38;5;249') }}"
+  grey74: "{{ ansi_esc.format('38;5;250') }}"
+  grey78: "{{ ansi_esc.format('38;5;251') }}"
+  grey82: "{{ ansi_esc.format('38;5;252') }}"
+  grey85: "{{ ansi_esc.format('38;5;253') }}"
+  grey89: "{{ ansi_esc.format('38;5;254') }}"
+  grey93: "{{ ansi_esc.format('38;5;255') }}"
+
+ansi_bg256:
+  black: "{{ ansi_esc.format('48;5;0') }}"
+  maroon: "{{ ansi_esc.format('48;5;1') }}"
+  green: "{{ ansi_esc.format('48;5;2') }}"
+  olive: "{{ ansi_esc.format('48;5;3') }}"
+  navy: "{{ ansi_esc.format('48;5;4') }}"
+  purple: "{{ ansi_esc.format('48;5;5') }}"
+  teal: "{{ ansi_esc.format('48;5;6') }}"
+  silver: "{{ ansi_esc.format('48;5;7') }}"
+  grey: "{{ ansi_esc.format('48;5;8') }}"
+  red: "{{ ansi_esc.format('48;5;9') }}"
+  lime: "{{ ansi_esc.format('48;5;10') }}"
+  yellow: "{{ ansi_esc.format('48;5;11') }}"
+  blue: "{{ ansi_esc.format('48;5;12') }}"
+  fuchsia: "{{ ansi_esc.format('48;5;13') }}"
+  aqua: "{{ ansi_esc.format('48;5;14') }}"
+  white: "{{ ansi_esc.format('48;5;15') }}"
+
+  # 6x6x6 RGB color cube: 16-231
+  grey0: "{{ ansi_esc.f'ormat(48;5;16') }}"
+  navy_blue: "{{ ansi_esc.format('48;5;17') }}"
+  dark_blue: "{{ ansi_esc.format('48;5;18') }}"
+  blue3_a: "{{ ansi_esc.format('48;5;19') }}"
+  blue3_b: "{{ ansi_esc.format('48;5;20') }}"
+  blue1: "{{ ansi_esc.format('48;5;21') }}"
+  dark_green: "{{ ansi_esc.format('48;5;22') }}"
+  deep_sky_blue4_a: "{{ ansi_esc.format('48;5;23') }}"
+  deep_sky_blue4_b: "{{ ansi_esc.format('48;5;24') }}"
+  deep_sky_blue4_c: "{{ ansi_esc.format('48;5;25') }}"
+  dodger_blue3: "{{ ansi_esc.format('48;5;26') }}"
+  dodger_blue2: "{{ ansi_esc.format('48;5;27') }}"
+  green4: "{{ ansi_esc.format('48;5;28') }}"
+  spring_green4: "{{ ansi_esc.format('48;5;29') }}"
+  turquoise4: "{{ ansi_esc.format('48;5;30') }}"
+  deep_sky_blue3_a: "{{ ansi_esc.format('48;5;31') }}"
+  deep_sky_blue3_b: "{{ ansi_esc.format('48;5;32') }}"
+  dodger_blue1: "{{ ansi_esc.format('48;5;33') }}"
+  green3_a: "{{ ansi_esc.format('48;5;34') }}"
+  spring_green3_a: "{{ ansi_esc.format('48;5;35') }}"
+  dark_cyan: "{{ ansi_esc.format('48;5;36') }}"
+  light_sea_green: "{{ ansi_esc.format('48;5;37') }}"
+  deep_sky_blue2: "{{ ansi_esc.format('48;5;38') }}"
+  deep_sky_blue1: "{{ ansi_esc.format('48;5;39') }}"
+  green3_b: "{{ ansi_esc.format('48;5;40') }}"
+  spring_green3_b: "{{ ansi_esc.format('48;5;41') }}"
+  spring_green2_a: "{{ ansi_esc.format('48;5;42') }}"
+  cyan3: "{{ ansi_esc.format('48;5;43') }}"
+  dark_turquoise: "{{ ansi_esc.format('48;5;44') }}"
+  turquoise2: "{{ ansi_esc.format('48;5;45') }}"
+  green1: "{{ ansi_esc.format('48;5;46') }}"
+  spring_green2_b: "{{ ansi_esc.format('48;5;47') }}"
+  spring_green1: "{{ ansi_esc.format('48;5;48') }}"
+  medium_spring_green: "{{ ansi_esc.format('48;5;49') }}"
+  cyan2: "{{ ansi_esc.format('48;5;50') }}"
+  cyan1: "{{ ansi_esc.format('48;5;51') }}"
+  dark_red_a: "{{ ansi_esc.format('48;5;52') }}"
+  deep_pink4_a: "{{ ansi_esc.format('48;5;53') }}"
+  purple4_a: "{{ ansi_esc.format('48;5;54') }}"
+  purple4_b: "{{ ansi_esc.format('48;5;55') }}"
+  purple3: "{{ ansi_esc.format('48;5;56') }}"
+  blue_violet: "{{ ansi_esc.format('48;5;57') }}"
+  orange4_a: "{{ ansi_esc.format('48;5;58') }}"
+  grey37: "{{ ansi_esc.format('48;5;59') }}"
+  medium_purple4: "{{ ansi_esc.format('48;5;60') }}"
+  slate_blue3_a: "{{ ansi_esc.format('48;5;61') }}"
+  slate_blue3_b: "{{ ansi_esc.format('48;5;62') }}"
+  royal_blue1: "{{ ansi_esc.format('48;5;63') }}"
+  chartreuse4: "{{ ansi_esc.format('48;5;64') }}"
+  dark_sea_green4_a: "{{ ansi_esc.format('48;5;65') }}"
+  pale_turquoise4: "{{ ansi_esc.format('48;5;66') }}"
+  steel_blue: "{{ ansi_esc.format('48;5;67') }}"
+  steel_blue3: "{{ ansi_esc.format('48;5;68') }}"
+  cornflower_blue: "{{ ansi_esc.format('48;5;69') }}"
+  chartreuse3_a: "{{ ansi_esc.format('48;5;70') }}"
+  dark_sea_green4_b: "{{ ansi_esc.format('48;5;71') }}"
+  cadet_blue_a: "{{ ansi_esc.format('48;5;72') }}"
+  cadet_blue_b: "{{ ansi_esc.format('48;5;73') }}"
+  sky_blue3: "{{ ansi_esc.format('48;5;74') }}"
+  steel_blue1_a: "{{ ansi_esc.format('48;5;75') }}"
+  chartreuse3_b: "{{ ansi_esc.format('48;5;76') }}"
+  pale_green3_a: "{{ ansi_esc.format('48;5;77') }}"
+  sea_green3: "{{ ansi_esc.format('48;5;78') }}"
+  aquamarine3: "{{ ansi_esc.format('48;5;79') }}"
+  medium_turquoise: "{{ ansi_esc.format('48;5;80') }}"
+  steel_blue1_b: "{{ ansi_esc.format('48;5;81') }}"
+  chartreuse2_a: "{{ ansi_esc.format('48;5;82') }}"
+  sea_green2: "{{ ansi_esc.format('48;5;83') }}"
+  sea_green1_a: "{{ ansi_esc.format('48;5;84') }}"
+  sea_green1_b: "{{ ansi_esc.format('48;5;85') }}"
+  aquamarine1_a: "{{ ansi_esc.format('48;5;86') }}"
+  dark_slate_gray2: "{{ ansi_esc.format('48;5;87') }}"
+  dark_red_b: "{{ ansi_esc.format('48;5;88') }}"
+  deep_pink4_b: "{{ ansi_esc.format('48;5;89') }}"
+  dark_magenta_a: "{{ ansi_esc.format('48;5;90') }}"
+  dark_magenta_b: "{{ ansi_esc.format('48;5;91') }}"
+  dark_violet_a: "{{ ansi_esc.format('48;5;92') }}"
+  purple_a: "{{ ansi_esc.format('48;5;93') }}"
+  orange4_b: "{{ ansi_esc.format('48;5;94') }}"
+  light_pink4: "{{ ansi_esc.format('48;5;95') }}"
+  plum4: "{{ ansi_esc.format('48;5;96') }}"
+  medium_purple3_a: "{{ ansi_esc.format('48;5;97') }}"
+  medium_purple3_b: "{{ ansi_esc.format('48;5;98') }}"
+  slate_blue1: "{{ ansi_esc.format('48;5;99') }}"
+  yellow4_a: "{{ ansi_esc.format('48;5;100') }}"
+  wheat4: "{{ ansi_esc.format('48;5;101') }}"
+  grey53: "{{ ansi_esc.format('48;5;102') }}"
+  light_slate_grey: "{{ ansi_esc.format('48;5;103') }}"
+  medium_purple: "{{ ansi_esc.format('48;5;104') }}"
+  light_slate_blue: "{{ ansi_esc.format('48;5;105') }}"
+  yellow4_b: "{{ ansi_esc.format('48;5;106') }}"
+  dark_olive_green3_a: "{{ ansi_esc.format('48;5;107') }}"
+  dark_sea_green: "{{ ansi_esc.format('48;5;108') }}"
+  light_sky_blue3_a: "{{ ansi_esc.format('48;5;109') }}"
+  light_sky_blue3_b: "{{ ansi_esc.format('48;5;110') }}"
+  sky_blue2: "{{ ansi_esc.format('48;5;111') }}"
+  chartreuse2_b: "{{ ansi_esc.format('48;5;112') }}"
+  dark_olive_green3_b: "{{ ansi_esc.format('48;5;113') }}"
+  pale_green3_b: "{{ ansi_esc.format('48;5;114') }}"
+  dark_sea_green3_a: "{{ ansi_esc.format('48;5;115') }}"
+  dark_slate_gray3: "{{ ansi_esc.format('48;5;116') }}"
+  sky_blue1: "{{ ansi_esc.format('48;5;117') }}"
+  chartreuse1: "{{ ansi_esc.format('48;5;118') }}"
+  light_green_a: "{{ ansi_esc.format('48;5;119') }}"
+  light_green_b: "{{ ansi_esc.format('48;5;120') }}"
+  pale_green1_a: "{{ ansi_esc.format('48;5;121') }}"
+  aquamarine1_b: "{{ ansi_esc.format('48;5;122') }}"
+  dark_slate_gray1: "{{ ansi_esc.format('48;5;123') }}"
+  red3_a: "{{ ansi_esc.format('48;5;124') }}"
+  deep_pink4_c: "{{ ansi_esc.format('48;5;125') }}"
+  medium_violet_red: "{{ ansi_esc.format('48;5;126') }}"
+  magenta3_a: "{{ ansi_esc.format('48;5;127') }}"
+  dark_violet_b: "{{ ansi_esc.format('48;5;128') }}"
+  purple_b: "{{ ansi_esc.format('48;5;129') }}"
+  dark_orange3_a: "{{ ansi_esc.format('48;5;130') }}"
+  indian_red_a: "{{ ansi_esc.format('48;5;131') }}"
+  hot_pink3_a: "{{ ansi_esc.format('48;5;132') }}"
+  medium_orchid3: "{{ ansi_esc.format('48;5;133') }}"
+  medium_orchid: "{{ ansi_esc.format('48;5;134') }}"
+  medium_purple2_a: "{{ ansi_esc.format('48;5;135') }}"
+  dark_goldenrod: "{{ ansi_esc.format('48;5;136') }}"
+  light_salmon3_a: "{{ ansi_esc.format('48;5;137') }}"
+  rosy_brown: "{{ ansi_esc.format('48;5;138') }}"
+  grey63: "{{ ansi_esc.format('48;5;139') }}"
+  medium_purple2_b: "{{ ansi_esc.format('48;5;140') }}"
+  medium_purple1: "{{ ansi_esc.format('48;5;141') }}"
+  gold3_a: "{{ ansi_esc.format('48;5;142') }}"
+  dark_khaki: "{{ ansi_esc.format('48;5;143') }}"
+  navajo_white3: "{{ ansi_esc.format('48;5;144') }}"
+  grey69: "{{ ansi_esc.format('48;5;145') }}"
+  light_steel_blue3: "{{ ansi_esc.format('48;5;146') }}"
+  light_steel_blue: "{{ ansi_esc.format('48;5;147') }}"
+  yellow3_a: "{{ ansi_esc.format('48;5;148') }}"
+  dark_olive_green3_c: "{{ ansi_esc.format('48;5;149') }}"
+  dark_sea_green3_b: "{{ ansi_esc.format('48;5;150') }}"
+  dark_sea_green2_a: "{{ ansi_esc.format('48;5;151') }}"
+  light_cyan3: "{{ ansi_esc.format('48;5;152') }}"
+  light_sky_blue1: "{{ ansi_esc.format('48;5;153') }}"
+  green_yellow: "{{ ansi_esc.format('48;5;154') }}"
+  dark_olive_green2: "{{ ansi_esc.format('48;5;155') }}"
+  pale_green1_b: "{{ ansi_esc.format('48;5;156') }}"
+  dark_sea_green2_b: "{{ ansi_esc.format('48;5;157') }}"
+  dark_sea_green1_a: "{{ ansi_esc.format('48;5;158') }}"
+  pale_turquoise1: "{{ ansi_esc.format('48;5;159') }}"
+  red3_b: "{{ ansi_esc.format('48;5;160') }}"
+  deep_pink3_a: "{{ ansi_esc.format('48;5;161') }}"
+  deep_pink3_b: "{{ ansi_esc.format('48;5;162') }}"
+  magenta3_b: "{{ ansi_esc.format('48;5;163') }}"
+  magenta3_c: "{{ ansi_esc.format('48;5;164') }}"
+  magenta2_a: "{{ ansi_esc.format('48;5;165') }}"
+  dark_orange3_b: "{{ ansi_esc.format('48;5;166') }}"
+  indian_red_b: "{{ ansi_esc.format('48;5;167') }}"
+  hot_pink3_b: "{{ ansi_esc.format('48;5;168') }}"
+  hot_pink2: "{{ ansi_esc.format('48;5;169') }}"
+  orchid: "{{ ansi_esc.format('48;5;170') }}"
+  medium_orchid1_a: "{{ ansi_esc.format('48;5;171') }}"
+  orange3: "{{ ansi_esc.format('48;5;172') }}"
+  light_salmon3_b: "{{ ansi_esc.format('48;5;173') }}"
+  light_pink3: "{{ ansi_esc.format('48;5;174') }}"
+  pink3: "{{ ansi_esc.format('48;5;175') }}"
+  plum3: "{{ ansi_esc.format('48;5;176') }}"
+  violet: "{{ ansi_esc.format('48;5;177') }}"
+  gold3_b: "{{ ansi_esc.format('48;5;178') }}"
+  light_goldenrod3: "{{ ansi_esc.format('48;5;179') }}"
+  tan: "{{ ansi_esc.format('48;5;180') }}"
+  misty_rose3: "{{ ansi_esc.format('48;5;181') }}"
+  thistle3: "{{ ansi_esc.format('48;5;182') }}"
+  plum2: "{{ ansi_esc.format('48;5;183') }}"
+  yellow3_b: "{{ ansi_esc.format('48;5;184') }}"
+  khaki3: "{{ ansi_esc.format('48;5;185') }}"
+  light_goldenrod2_a: "{{ ansi_esc.format('48;5;186') }}"
+  light_yellow3: "{{ ansi_esc.format('48;5;187') }}"
+  grey84: "{{ ansi_esc.format('48;5;188') }}"
+  light_steel_blue1: "{{ ansi_esc.format('48;5;189') }}"
+  yellow2: "{{ ansi_esc.format('48;5;190') }}"
+  dark_olive_green1_a: "{{ ansi_esc.format('48;5;191') }}"
+  dark_olive_green1_b: "{{ ansi_esc.format('48;5;192') }}"
+  dark_sea_green1_b: "{{ ansi_esc.format('48;5;193') }}"
+  honeydew2: "{{ ansi_esc.format('48;5;194') }}"
+  light_cyan1: "{{ ansi_esc.format('48;5;195') }}"
+  red1: "{{ ansi_esc.format('48;5;196') }}"
+  deep_pink2: "{{ ansi_esc.format('48;5;197') }}"
+  deep_pink1_a: "{{ ansi_esc.format('48;5;198') }}"
+  deep_pink1_b: "{{ ansi_esc.format('48;5;199') }}"
+  magenta2_b: "{{ ansi_esc.format('48;5;200') }}"
+  magenta1: "{{ ansi_esc.format('48;5;201') }}"
+  orange_red1: "{{ ansi_esc.format('48;5;202') }}"
+  indian_red1_a: "{{ ansi_esc.format('48;5;203') }}"
+  indian_red1_b: "{{ ansi_esc.format('48;5;204') }}"
+  hot_pink_a: "{{ ansi_esc.format('48;5;205') }}"
+  hot_pink_b: "{{ ansi_esc.format('48;5;206') }}"
+  medium_orchid1_b: "{{ ansi_esc.format('48;5;207') }}"
+  dark_orange: "{{ ansi_esc.format('48;5;208') }}"
+  salmon1: "{{ ansi_esc.format('48;5;209') }}"
+  light_coral: "{{ ansi_esc.format('48;5;210') }}"
+  pale_violet_red1: "{{ ansi_esc.format('48;5;211') }}"
+  orchid2: "{{ ansi_esc.format('48;5;212') }}"
+  orchid1: "{{ ansi_esc.format('48;5;213') }}"
+  orange1: "{{ ansi_esc.format('48;5;214') }}"
+  sandy_brown: "{{ ansi_esc.format('48;5;215') }}"
+  light_salmon1: "{{ ansi_esc.format('48;5;216') }}"
+  light_pink1: "{{ ansi_esc.format('48;5;217') }}"
+  pink1: "{{ ansi_esc.format('48;5;218') }}"
+  plum1: "{{ ansi_esc.format('48;5;219') }}"
+  gold1: "{{ ansi_esc.format('48;5;220') }}"
+  light_goldenrod2_b: "{{ ansi_esc.format('48;5;221') }}"
+  light_goldenrod2_c: "{{ ansi_esc.format('48;5;222') }}"
+  navajo_white1: "{{ ansi_esc.format('48;5;223') }}"
+  misty_rose1: "{{ ansi_esc.format('48;5;224') }}"
+  thistle1: "{{ ansi_esc.format('48;5;225') }}"
+  yellow1: "{{ ansi_esc.format('48;5;226') }}"
+  light_goldenrod1: "{{ ansi_esc.format('48;5;227') }}"
+  khaki1: "{{ ansi_esc.format('48;5;228') }}"
+  wheat1: "{{ ansi_esc.format('48;5;229') }}"
+  cornsilk1: "{{ ansi_esc.format('48;5;230') }}"
+  grey100: "{{ ansi_esc.format('48;5;231') }}"
+
+  # Grayscale ramp: 232-255
+  grey3: "{{ ansi_esc.f'ormat(48;5;232') }}"
+  grey7: "{{ ansi_esc.format('48;5;233') }}"
+  grey11: "{{ ansi_esc.format('48;5;234') }}"
+  grey15: "{{ ansi_esc.format('48;5;235') }}"
+  grey19: "{{ ansi_esc.format('48;5;236') }}"
+  grey23: "{{ ansi_esc.format('48;5;237') }}"
+  grey27: "{{ ansi_esc.format('48;5;238') }}"
+  grey30: "{{ ansi_esc.format('48;5;239') }}"
+  grey35: "{{ ansi_esc.format('48;5;240') }}"
+  grey39: "{{ ansi_esc.format('48;5;241') }}"
+  grey42: "{{ ansi_esc.format('48;5;242') }}"
+  grey46: "{{ ansi_esc.format('48;5;243') }}"
+  grey50: "{{ ansi_esc.format('48;5;244') }}"
+  grey54: "{{ ansi_esc.format('48;5;245') }}"
+  grey58: "{{ ansi_esc.format('48;5;246') }}"
+  grey62: "{{ ansi_esc.format('48;5;247') }}"
+  grey66: "{{ ansi_esc.format('48;5;248') }}"
+  grey70: "{{ ansi_esc.format('48;5;249') }}"
+  grey74: "{{ ansi_esc.format('48;5;250') }}"
+  grey78: "{{ ansi_esc.format('48;5;251') }}"
+  grey82: "{{ ansi_esc.format('48;5;252') }}"
+  grey85: "{{ ansi_esc.format('48;5;253') }}"
+  grey89: "{{ ansi_esc.format('48;5;254') }}"
+  grey93: "{{ ansi_esc.format('48;5;255') }}"
 
 # Preprocess unicode escape sequences with double quotes
-unicode:
-  horizontal_line: "\u2500"
-  vertical_line: "\u2502"
-  right_arrow: "\u25B7"
-  right_tee: "\u2524"
-  lower_corner: "\u256D"
-  upper_corner: "\u2570"
-  delta: "\u0394"
+horizontal_line: "\u2500"
+vertical_line: "\u2502"
+right_arrow: "\u25B7"
+right_tee: "\u2524"
+lower_corner: "\u256D"
+upper_corner: "\u2570"
+delta: "\u0394"
   

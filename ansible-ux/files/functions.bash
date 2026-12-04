@@ -60,11 +60,11 @@ findx() {
 prompt_env() {
   local branch
   if [[ -n "${VIRTUAL_ENV:-}" ]]; then
-    printf '(%s)' "$(basename "$VIRTUAL_ENV")"
+    printf '%s' "$(basename "$VIRTUAL_ENV")"
   elif branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null); then
     printf '%s' "$branch"
   else
-    printf '%(%H:%M:%S)T' -1
+    printf '%(%H:%M)T' -1
   fi
 }
 
