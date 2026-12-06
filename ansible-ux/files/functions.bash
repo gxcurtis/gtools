@@ -51,8 +51,9 @@ msgborder() {
 # find + xargs
 findx() {
   local target="${1-}"
+  shift 1
 
-  find "$target" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -r -I{} -P8 
+  find "$target" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -r -I{} -P8 "$@" {}
 }
 
 sefcon() {
