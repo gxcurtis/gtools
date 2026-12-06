@@ -50,10 +50,34 @@ msgborder() {
 
 # find + xargs
 findx() {
-  local target
-  target="$1"
+  local target="${1-}"
 
   find "$target" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -r -I{} -P8 
+}
+
+sefcon() {
+    local setype="${1:-}"
+    local target_path="${2:-}"
+    
+    if [[ -z "$target_path" || -z "$setype" ]]; then
+        echo "Error missing argument."
+        echo
+        echo "usage: sefcon <SETYPE> <TARGET_PATH>"
+        return 1
+    fi
+    
+    target_path="$(realpath "$target_path")"
+
+    if [[ -f "$target_path" ]]; then
+        sudo semanage fcontext -a -t "$setype" "$target_path" &&
+        sudo restorecon -v "$target_path"
+    elif [[ -d "$target_path" ]]; then
+        
+        sudo semanage fcontext -a -t "$setype" "$target_path(/.*)?" &&
+        sudo restorecon -Rv "$target_path"
+    else
+        echo "File or directory not found: $target_path"
+    fi
 }
 
 # Prompt
