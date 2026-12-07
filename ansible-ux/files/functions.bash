@@ -48,12 +48,20 @@ msgborder() {
     fi
 }
 
-# find + xargs
-findx() {
-  local target="${1-}"
-  shift 1
+ssh() {
+    if [[ "$TERM" == "xterm-kitty" ]]; then
+        TERM=xterm-256color /usr/bin/ssh "$@"
+    else
+        /usr/bin/ssh "$@"
+    fi
+}
 
-  find "$target" -mindepth 1 -maxdepth 1 -print0 | xargs -0 -r -I{} -P8 "$@" {}
+ansi-256color() {
+    for i in {0..255}; do
+        printf '\033[38;5;%s;1m%3d ' "$i" "$i"
+        (( (i + 1) % 16 == 0 )) && printf '\n'
+    done
+    echo
 }
 
 sefcon() {
