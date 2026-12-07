@@ -2,22 +2,22 @@
 bash_prompts:
   - name: RGB
     parts:
-      - "{{ lower_corner }}{{ right_tee }}{{ ansi_fg.bright_red }}{{ bash_user }}{{ ansi_style.reset }}"
-      - "@{{ ansi_fg.bright_green }}{{ bash_host }}{{ ansi_style.reset }}"
-      - ":{{ ansi_fg.bright_blue }}{{ bash_cwd }}{{ ansi_style.reset }}{{ vertical_line }}{{ bash_prompt_symbol }}"
-      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> "
+      - "{{ ansi_style.bold }}{{ lower_corner }}{{ right_tee }}{{ ansi_fg.bright_red }}{{ bash_user }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}@{{ ansi_fg.bright_green }}{{ bash_host }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}:{{ ansi_fg.bright_blue }}{{ bash_cwd }}{{ ansi_style.reset }}{{ ansi_style.bold }}{{ vertical_line }}{{ bash_prompt_symbol }}"
+      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> {{ ansi_style.reset }}"
   - name: CMY
     parts:
-      - "{{ lower_corner }}{{ right_tee }}{{ ansi_fg.bright_cyan }}{{ bash_user }}{{ ansi_style.reset }}"
-      - "@{{ ansi_fg.bright_magenta }}{{ bash_host }}{{ ansi_style.reset }}"
-      - ":{{ ansi_fg.bright_yellow }}{{ bash_cwd }}{{ ansi_style.reset }}{{ vertical_line }}{{ bash_prompt_symbol }}"
-      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> "
+      - "{{ ansi_style.bold }}{{ lower_corner }}{{ right_tee }}{{ ansi_fg.bright_cyan }}{{ bash_user }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}@{{ ansi_fg.bright_magenta }}{{ bash_host }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}:{{ ansi_fg.bright_yellow }}{{ bash_cwd }}{{ ansi_style.reset }}{{ ansi_style.bold }}{{ vertical_line }}{{ bash_prompt_symbol }}"
+      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> {{ ansi_style.reset }}"
   - name: Oturp
     parts:
-      - "{{ lower_corner }}{{ right_tee }}{{ ansi_fg256.orange3 }}{{ bash_user }}{{ ansi_style.reset }}"
-      - "@{{ ansi_fg256.dark_turquoise }}{{ bash_host }}{{ ansi_style.reset }}"
-      - ":{{ ansi_fg256.medium_purple3_b }}{{ bash_cwd }}{{ ansi_style.reset }}{{ vertical_line }}{{ bash_prompt_symbol }}"
-      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> "
+      - "{{ ansi_style.bold }}{ lower_corner }}{{ right_tee }}{{ ansi_fg256.orange3 }}{{ bash_user }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}@{{ ansi_fg256.medium_purple3_b }}{{ bash_host }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}:{{ ansi_fg256.turquoise4 }}{{ bash_cwd }}{{ ansi_style.reset }}{{ ansi_style.bold }}{{ vertical_line }}{{ bash_prompt_symbol }}"
+      - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> {{ ansi_style.reset }}"
 
 # Virtual tty $TERM=linux
 default_prompt:
