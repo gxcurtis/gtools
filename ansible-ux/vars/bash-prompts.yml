@@ -14,7 +14,7 @@ bash_prompts:
       - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> {{ ansi_style.reset }}"
   - name: Oturp
     parts:
-      - "{{ ansi_style.bold }}{ lower_corner }}{{ right_tee }}{{ ansi_fg256.orange3 }}{{ bash_user }}{{ ansi_style.reset }}"
+      - "{{ ansi_style.bold }}{{ lower_corner }}{{ right_tee }}{{ ansi_fg256.orange3 }}{{ bash_user }}{{ ansi_style.reset }}"
       - "{{ ansi_style.bold }}@{{ ansi_fg256.medium_purple3_b }}{{ bash_host }}{{ ansi_style.reset }}"
       - "{{ ansi_style.bold }}:{{ ansi_fg256.turquoise4 }}{{ bash_cwd }}{{ ansi_style.reset }}{{ ansi_style.bold }}{{ vertical_line }}{{ bash_prompt_symbol }}"
       - "{{ bash_newline }}{{ upper_corner }}{{ horizontal_line }}($(prompt_env)){{ horizontal_line }}> {{ ansi_style.reset }}"
