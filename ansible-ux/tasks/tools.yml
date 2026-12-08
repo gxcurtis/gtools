@@ -2,21 +2,39 @@
   include_vars:
     file: "{{ playbook_dir }}/vars/argcompletes.yml"
 
-- name: Create user dot bin directory
+- name: Create user home dot directories
   file:
     state: directory
-    path: "{{ user.home }}/.local/bin"
+    path: "{{ user.home }}/.local/{{ item }}"
+  loop:
+    - bin
+    - opt
+    - src
 
-- name: Symlink project tools to user dot bin directory
+- name: Copy project scripts to user dot bin directory
+  copy:
+    src: "{{ playbook_dir }}/../scripts/"
+    dest: "{{ user.home }}/.local/bin/"
+    mode: 0755
+
+- name: Copy larger project tools and resources to user dot opt directory
+  copy:
+    src: "{{ playbook_dir }}/../{{ item }}"
+    dest: "{{ user.home }}/.local/opt/{{ item }}"
+  loop:
+    - ksbuilder
+    - buildaboot
+
+- name: Symlink larger project tool entrypoints to user dot bin 
   file:
-    src: "{{ item | realpath }}"
-    dest: "{{ user.home }}/.local/bin/{{ item | basename | splitext | first }}"
+    src: "{{ user.home }}/.local/opt/{{ item.name }}/{{ item.entrypoint }}"
+    dest: "{{ user.home }}/.local/bin/{{ item.entrypoint }}"
     state: link
   loop:
-    - "{{ playbook_dir }}/../ksbuilder/ksbuilder.py"
-    - "{{ playbook_dir }}/../snappy/snappy.py"
-    - "{{ playbook_dir }}/../buildaboot/buildaboot.sh"
-    - "{{ playbook_dir }}/../setup-ux.sh"
+    - name: ksbuilder
+      entrypoint: ksbuilder.py
+    - name: buildaboot
+      entrypoint: buildaboot.sh
 
 - name: Create user bash completions directory
   file:
@@ -25,14 +43,14 @@
     mode: "0750"
 
 - name: Register ksbuilder autocompletion
-  ansible.builtin.command:
+  command:
     cmd: "register-python-argcomplete {{ item }}"
   loop: "{{ python_bash_completion_targets }}"
   register: argcompletes
   changed_when: false
 
 - name: Install python bash completion scripts
-  ansible.builtin.copy:
+  copy:
     content: "{{ item['stdout'] }}\n"
     dest: "{{ user.home }}/.local/share/bash-completion/completions/{{ item['item'] }}"
     mode: "0750"
