@@ -21,14 +21,12 @@ netaddr
 paramiko
 passlib
 pip-tools
-py-pure-client
 pylint
 pytest
 pytest-cov
 pytest-mock
 pytest-testinfra
 pytest-xdist
-python-gitlab
 requests
 ruff
 setuptools

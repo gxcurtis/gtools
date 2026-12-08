@@ -23,11 +23,11 @@ OUTPATH="./wheelhouse"
 TARBALL=false
 
 # Set Options/Arguments
-while getopts ':htd:' opt; do
+while getopts ':htp:' opt; do
     case "$opt" in
         h) print_help && exit 0 ;;
         t) TARBALL=true ;;
-        d) OUTPATH="${OPTARG%/}";;
+        p) OUTPATH="${OPTARG%/}";;
         :) printf 'Missing argument -%s\n' "$OPTARG" && exit 1 ;;
         \?) printf 'Invalid argument -%s\n' "$OPTARG" && exit 1 ;;
     esac
@@ -60,14 +60,15 @@ main() {
         python3 -m pip download \
             -r "$REQUIREMENTS_FILE" \
             --dest "$OUTPATH" \
-            --platform manylinux_2_17 \
-            --platform manylinux_2_28 \
-            --platform manylinux_2_34 \
-            --platform manylinux_2_39 \
-            --binary-only=:all: \
-            --implementation cp \
-            --abi "cp${n//./}" \
-            --python-version "$n"
+            --platform linux_x86_64 \
+            --platform manylinux2014_x86_64 \
+            --platform manylinux_2_17_x86_64 \
+            --platform manylinux_2_28_x86_64 \
+            --platform manylinux_2_34_x86_64 \
+            --platform manylinux_2_39_x86_64 \
+            --only-binary=:all: \
+            --python-version "$n" ||
+            echo "Failed to dowload some packages for python$n"
     done
     
     if [[ "$TARBALL" == 'true' ]]; then
