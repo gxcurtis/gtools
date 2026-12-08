@@ -29,7 +29,7 @@ shift "$(( OPTIND - 1 ))"
 ### Main ###
 
 main() {
-    exit 0
+    return 0
 }
 
 main
