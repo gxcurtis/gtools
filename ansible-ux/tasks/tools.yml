@@ -20,7 +20,7 @@
 - name: Copy larger project tools and resources to user dot opt directory
   copy:
     src: "{{ playbook_dir }}/../{{ item }}"
-    dest: "{{ user.home }}/.local/opt/{{ item }}"
+    dest: "{{ user.home }}/.local/opt/"
   loop:
     - ksbuilder
     - buildaboot

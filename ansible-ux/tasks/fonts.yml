@@ -28,3 +28,4 @@
 - name: Refresh font cache
   command: fc-cache -f {{ user.home }}/.local/share/fonts/{{ font }}
   when: copy_fonts.changed
+  ignore_errors: true
