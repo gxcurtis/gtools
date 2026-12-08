@@ -21,7 +21,7 @@
 | `Ctrl+Shift+0` | Focus tenth pane |
 | `Ctrl+Shift+F` | Move pane forward |
 | `Ctrl+Shift+B` | Move pane backward |
-| Ctrl+Shift+` | Move pane to top |
+| `Ctrl+Shift+` | Move pane to top |
 | `Ctrl+Shift+R` | Enter pane resize mode |
 | `Ctrl+Shift+F7` | Visually select pane |
 | `Ctrl+Shift+F8` | Visually swap panes |
