@@ -6,6 +6,7 @@
   file:
     state: directory
     path: "{{ user.home }}/.local/{{ item }}"
+    mode: 0750
   loop:
     - bin
     - opt
@@ -15,12 +16,13 @@
   copy:
     src: "{{ playbook_dir }}/../scripts/"
     dest: "{{ user.home }}/.local/bin/"
-    mode: 0755
+    mode: 0750
 
 - name: Copy larger project tools and resources to user dot opt directory
   copy:
     src: "{{ playbook_dir }}/../{{ item }}"
     dest: "{{ user.home }}/.local/opt/"
+    mode: preserve
   loop:
     - ksbuilder
     - buildaboot
