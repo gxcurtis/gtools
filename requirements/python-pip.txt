@@ -1,0 +1,56 @@
+# ANSIBLE
+ansible-core
+ansible-builder
+ansible-lint
+ansible-navigator
+ansible-runner
+antsibull-changelog
+antsibull-docs
+molecule
+molecule-plugins
+
+# ANSIBLE SUPPORT
+dnspython
+jmespath
+lxml
+netaddr
+paramiko
+passlib
+python-gitlab
+py-pure-client
+requests
+yamllint
+
+# PACKAGE DEVEL
+auditwheel
+black
+build
+cibuildwheel
+Cython
+hatch
+hatchling
+mypy
+pip-tools
+pylint
+pytest
+pytest-cov
+pytest-mock
+pytest-testinfra
+pytest-xdist
+ruff
+setuptools
+twine
+wheel
+
+# WEB/API DEVEL
+bs4
+django
+fastapi
+flask
+scrapy
+selenium
+
+# Misc
+pandas
+numpy
+scapy

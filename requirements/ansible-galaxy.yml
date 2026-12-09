@@ -22,15 +22,4 @@ roles:
   - name: ansible-lockdown.rhel9_stig
   - name: ansible-lockdown.rhel8_stig
   - name: ansible-lockdown.rhel7_stig
-  - name: geerlingguy.apache
-  - name: geerlingguy.certbot
-  - name: geerlingguy.clamav
-  - name: geerlingguy.nginx
-  - name: geerlingguy.nfs
-  - name: geerlingguy.docker
-  - name: geerlingguy.containerd
-  - name: geerlingguy.kubernetes
-  - name: geerlingguy.gitlab
-
-
 
