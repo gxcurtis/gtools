@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/bash
 
 BASEURL='http://__SERVER__'
 WHEELHOUSE="$BASEURL/python/wheelhouse"
