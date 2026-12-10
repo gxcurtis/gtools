@@ -1,0 +1,38 @@
+version: 3
+
+images:
+  base_image:
+    name: quay.io/rockylinux/rockylinux:9
+
+dependencies:
+  ansible_core:
+    package_pip: ansible_core
+  ansible_runner:
+    package_pip: ansible_runner
+  python_interpreter:
+    package_system: "python312"
+    python_path: /usr/bin/python3.12
+  python: 
+    - dnspython
+    - jmespath
+    - lxml
+    - netaddr
+    - paramiko
+    - passlib
+    - requests
+    - selinux
+  galaxy: 
+    collections:
+      - name: ansible.posix
+      - name: ansible.netcommon
+      - name: ansible.utils
+      - name: community.general
+      - name: community.crypto
+      - name: fedora.linux_system_roles
+      - name: freeipa.ansible_freeipa
+    roles:
+      - name: ansible-lockdown.rhel10_stig
+      - name: ansible-lockdown.rhel9_stig
+      - name: ansible-lockdown.rhel8_stig
+      - name: ansible-lockdown.rhel7_stig
+  
