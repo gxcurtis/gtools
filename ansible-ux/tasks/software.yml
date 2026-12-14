@@ -2,35 +2,8 @@
   include_vars:
     file: "{{ playbook_dir }}/vars/packages.yml"
     
-- name: Install dnf packages
-  become: true
-  ignore_errors: true
-  dnf:
-    name: "{{ dnf_packages }}"
-    state: present
-  when: ansible_facts['os_family'] == 'RedHat'
-        
 - name: Get package facts
   package_facts:
     manager: auto
   when: ansible_facts['distribution'] != 'MacOSX'
 
-- name: Python3 pip block task
-  ignore_errors: true
-  block:
-    - name: Pip install packages
-      pip:
-        name: "{{ python_packages }}"
-        state: present
-        extra_args: --user
-  rescue:
-    - name: Rescue message
-      debug:
-        msg: "Couldn't pip install packages trying again with explicit executable"
-
-    - name: Pip install packages with executable
-      pip:
-        name: "{{ python_packages }}"
-        state: present
-        extra_args: --user
-        executable: /usr/bin/pip3
