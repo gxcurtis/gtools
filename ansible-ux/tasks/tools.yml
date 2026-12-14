@@ -6,23 +6,24 @@
   file:
     state: directory
     path: "{{ user.home }}/.local/{{ item }}"
-    mode: 0750
   loop:
     - bin
     - opt
     - src
 
 - name: Copy project scripts to user dot bin directory
-  copy:
+  synchronize:
     src: "{{ playbook_dir }}/../scripts/"
     dest: "{{ user.home }}/.local/bin/"
-    mode: 0750
+    archive: true
+    compress: false
 
 - name: Copy larger project tools and resources to user dot opt directory
-  copy:
+  synchronize:
     src: "{{ playbook_dir }}/../{{ item }}"
     dest: "{{ user.home }}/.local/opt/"
-    mode: preserve
+    archive: true
+    compress: true
   loop:
     - ksbuilder
     - buildaboot
@@ -44,7 +45,7 @@
     path: "{{ user.home }}/.local/share/bash-completion/completions"
     mode: "0750"
 
-- name: Register ksbuilder autocompletion
+- name: Register python autocompletions
   command:
     cmd: "register-python-argcomplete {{ item }}"
   loop: "{{ python_bash_completion_targets }}"
@@ -53,9 +54,10 @@
 
 - name: Install python bash completion scripts
   copy:
-    content: "{{ item['stdout'] }}\n"
-    dest: "{{ user.home }}/.local/share/bash-completion/completions/{{ item['item'] }}"
+    content: "{{ result.stdout }}\n"
+    dest: "{{ user.home }}/.local/share/bash-completion/completions/{{ result.item }}"
     mode: "0750"
-  loop: "{{ argcompletes['results'] }}"
+  loop: "{{ argcompletes.results }}"
   loop_control:
-    label: "{{ item['item'] }}"
+    label: "{{ result.item }}"
+    loop_var: result
