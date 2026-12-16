@@ -1,39 +1,34 @@
-# Produced by ksbuilder
 lang en_US.UTF-8
 keyboard --vckeymap=us --xlayouts='us'
 timezone Etc/UTC --utc
-#timesource --ntp-server=time.nist.gov
-graphical
+text
 reboot
 firstboot --disable
 eula --agreed
 
-network --bootproto=dhcp --device=link --activate --hostname=gui-server --noipv6 --nameserver=9.9.9.9,8.8.8.8,1.1.1.1
-firewall --enable --ssh
+network --bootproto=dhcp --device=link --activate
+firewall --enable --use-system-defaults
 
 selinux --enforcing
-rootpw --iscrypted $6$RijhmsFrBSSMs9mC$x/nozGas2.OIHu9T9SPSothYFfpr.gMojKqRfPR5xSiigJeWrmXBiQBZ6ASbo.0.zCU9LFyfEUTKtDFiIKbD6.
+rootpw --allow-ssh --iscrypted $6$1iOgeXqQPU.RaOfZ$LRXopO1YyobOPU.SzAYMwmvsceFjc6PJxWJWf4V93YIfUFYG05ebPrAlzI.W1DNQTLcXCiifoyt8BF/4JMIKB.
  
-bootloader --location=mbr --append="fips=1 audit=1 audit_backlog_limit=8192" --iscrypted --password=grub.pbkdf2.sha512.10000.53944B6D0BCCD46F94A990B788BB5044BBE4309620AD24C0C9F9D5D0752B048487F51EFD4EC3EDFA1977015467B96EA41786B324B8760C7D56E2F787B2ACCC9B.E58B391B631629C15375B3A74BC6372F43F73687EA628E599EB347B45193ACFA5F1AE8F79C92CB04D7F8039163A56125959B8269B5372A585DA00445CD8211B6 # Bootloader superuser: bootadmin
+# Bootloader superuser: eto
+bootloader --location=mbr --append="fips=1" --iscrypted --password=grub.pbkdf2.sha512.10000.9C6618B71B3547AC95B5965BE587BA1D5DAAB07832CB73F41716D020FB77CD678CA47704124FAAA6939896D1CEC9D86D276897441F5D518E1BA97C035E7505FB.63BFB1A20B9C1A1E1E57662A4D4B57A4BD72063EDAA84EBDE465571B32ACECB6E1E08AF202EE426CB200B2B35457D9EFFB54257FF6C57DC554522D608C63B658 
 
-user --name=ansible --password=$6$7fGh0v1CDlY.aHCc$Y4pc1yC2z56ZKEEWP6G4kaY/iRVTglfktnWVkyUtJLWgilN.Jyvx7dFbvNlpTGfhzGdSj7zN5pEBnJLQHfPUH1 --iscrypted --homedir=/home/ansible --shell=/bin/bash --gecos='Ansible Admin' --groups=wheel
+user --name=ansible --password=$6$tetlaa3Qkn33PYdD$VJRaISoduN.HBQt2KJJ11pH5OGAsUPeWXJSzZmMYaOTQEDaOorsjnkxYT6giV7eiWbqEnhcj6hbOSUFtzSLVb0 --iscrypted --homedir=/home/ansible --shell=/bin/bash --gecos='Ansible' --groups=wheel
 
 %include /tmp/part-include
 
 %pre --interpreter=/usr/bin/bash --log=/tmp/pre-kickstart.log --erroronfail
 
 partfile="/tmp/part-include"
-ignore_label=INSTALL
-vgname=os
+vgname=rl
 
 # Sizes in MiB
 bootefi_size=600
 boot_size=1024
 
-# Min/Max disk size in bytes
-(( MIN_SIZE = 53242494976 )) # 49 G
-(( MAX_SIZE = 2199023255552 )) # 2048 G
-
+# LVM arrays
 lv_root=("/" "root" "xfs" 20480)
 lv_home=("/home" "home" "xfs" 10240)
 lv_scratch=("/scratch" "scratch" "xfs" 2048)
@@ -48,21 +43,31 @@ lv_swap=("swap" "swap" "swap" 4096)
 # Array of logical volume arrays
 LOGVOLS=(lv_root  lv_home  lv_scratch  lv_tmp  lv_var  lv_vartmp  lv_varlog  lv_journal  lv_audit  lv_swap)
 
-# Output logical volumes defined in LOGVOLS
+# Min/Max disk size in bytes
+(( MAX_SIZE = 1024 ** 4 * 3 )) # 3T
+(( MIN_SIZE = 0 )) # Calculated
+for logvol in "${LOGVOLS[@]}"; do
+    local -n lv="$logvol"
+    (( MIN_SIZE += lv[3] ))
+done
+
+(( MIN_SIZE = (MIN_SIZE + bootefi_size + boot_size) * 1024 ))
+
+# Output logical volumes to partfile
 emit_lvm() {
-  # Grow LVM storage up to 80% storage capacity
+  # Grow LVM storage up to 70% storage capacity
   local disk_size="$1"
-  local percent=80
+  local percent=70
   local percent_size=$(( disk_size / (1024 * 1024) * percent / 100 ))
   local baseline_size=$(( MIN_SIZE / (1024 * 1024) ))
-  local scale_factor=$(( percent_size * 4 / baseline_size ))
+  local scale_factor=$(( percent_size / baseline_size ))
 printf '%s\n' "volgroup $vgname pv.01"
 
 for logvol in "${LOGVOLS[@]}"; do
   local -n lv="$logvol"
 
-  # Scale up logical volume by calculated factor (lv[3] = size)
-  (( scale_factor > 4 )) && (( lv[3] = (lv[3] / 4) * scale_factor ))
+  # Scale storage up to 'percent'
+  (( scale_factor > 1 )) && (( lv[3] *= scale_factor ))
 
   printf 'logvol %s --vgname=%s --name=%s --fstype=%s --size=%s\n' \
     "${lv[0]}" \
@@ -117,29 +122,12 @@ raid pv.01 --device=md2 --level=1 --fstype=lvmpv raid.21 raid.22 --encrypted --p
 EOF
 }
 
-# Get install disk by label to ignore it
-get_install_disk() {
-    local device parent
-    device="$(readlink -f /dev/disk/by-label/"$ignore_label")" || return 1
-    parent="$(lsblk -no PKNAME "$device")" || return 1
-
-    if [[ -n "$parent" ]]; then
-        device="$parent"
-    else
-        device="${device##*/}"
-    fi
-
-    printf '%s' "$device" 
-}
-
-install_disk="$(get_install_disk)"
 filtered_disks=()
 smallest_disk=''
 smallest_disk_size=0
 
 # Filter for qualified disks
 while read -r name size removable; do
-    [[ "$install_disk" != "$name" ]] || continue
     ((removable == 0)) || continue
     [[ "$name" =~ ^(vd|sd|nvme) ]] || continue
     (( MIN_SIZE <= size && size <= MAX_SIZE )) || continue
@@ -171,56 +159,47 @@ emit_lvm "$smallest_disk_size" >> "$partfile"
 
 %end
 
-%packages --ignoremissing
-@^graphical-server-environment
-@core
-@graphical-admin-tools
+%packages
+@^server-product-environment
+@debugging
+@development
+@performance
+@network-tools
 @security-tools
+@system-tools
+ansible-core
 bash-completion
-curl
 info
-man-db
-man-pages
-openssl
-rsync
+python3.14
+python3.14-pip
 tmux
-vim-enhanced
+wget
 
-%end
-
-%addon org_fedora_oscap
-  content-type = scap-security-guide
-  profile = xccdf_org.ssgproject.content_profile_stig
 %end
 
 %post --interpreter=/usr/bin/bash --log=/root/post-kickstart.log
 
-# Reconfigure grub bootloader user from default 'root'
+echo "ansible ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/ansible
+
+# Configure bootloader user: eto
 sed -i \
-    -e 's/set superusers="root"/set superusers="bootadmin"/' \
-    -e 's/password_pbkdf2 root /password_pbkdf2 bootadmin /' \
+    -e 's/set superusers="root"/set superusers="eto"/' \
+    -e 's/password_pbkdf2 root /password_pbkdf2 eto /' \
     /etc/grub.d/01_users
 
-if [ -d /sys/firmware/efi ]; then
-    grub2-mkconfig -o /etc/grub2-efi.cfg
-else
-    grub2-mkconfig -o /etc/grub2.cfg
-fi
+grub2-mkconfig -o /boot/grub2/grub.cfg
 
 # Configure firewalld default zone
 target_zone=drop
-services=$(firewall-offline-cmd --list-services)
-ports=$(firewall-offline-cmd --list-ports)
 
-for service in $services; do
-    firewall-offline-cmd --zone="$target_zone" --add-service="$service"
-done
+firewall-offline-cmd --list-ports | xargs -n1 -r firewall-offline-cmd --zone="$target_zone" --add-service=
+firewall-offline-cmd --list-services | xargs -n1 -r firewall-offline-cmd --zone="$target_zone" --add-port=
 
-for port in $ports; do
-  firewall-offline-cmd --zone="$target_zone" --add-port="$port"
-done
+firewall-offline-cmd --zone="$target_zone" --add-icmp-block-inversion
+firewall-offline-cmd --zone="$target_zone" --add-icmp-block={echo-{request,reply},time-exceeded,destination-unreachable,parameter-problem}
 
 firewall-offline-cmd --set-default-zone="$target_zone"
 
+# Selinux relabel
+touch /.autorelabel
 %end
-
