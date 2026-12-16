@@ -47,11 +47,11 @@ LOGVOLS=(lv_root  lv_home  lv_scratch  lv_tmp  lv_var  lv_vartmp  lv_varlog  lv_
 (( MAX_SIZE = 1024 ** 4 * 3 )) # 3T
 (( MIN_SIZE = 0 )) # Calculated
 for logvol in "${LOGVOLS[@]}"; do
-    local -n lv="$logvol"
+    declare -n lv="$logvol"
     (( MIN_SIZE += lv[3] ))
 done
 
-(( MIN_SIZE = (MIN_SIZE + bootefi_size + boot_size) * 1024 ))
+(( MIN_SIZE = (MIN_SIZE + bootefi_size + boot_size) * 1024 ** 2 ))
 
 # Output logical volumes to partfile
 emit_lvm() {
