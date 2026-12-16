@@ -20,5 +20,7 @@ autopart
 @core
 tmux
 vim
+
+dnf upgrade -y
 %end
 

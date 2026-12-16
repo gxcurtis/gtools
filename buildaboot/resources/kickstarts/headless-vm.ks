@@ -204,4 +204,6 @@ firewall-offline-cmd --set-default-zone="$target_zone"
 
 # Selinux relabel
 touch /.autorelabel
+
+dnf upgrade -y
 %end

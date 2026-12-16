@@ -296,4 +296,6 @@ make_ansible_playbook
 export ANSIBLE_CONFIG=$VENV/ansible.cfg
 
 $VENV/bin/ansible-playbook -e 'ansible_python_interpeter=/usr/bin/python3' "$VENV/playbooks/el-lockdown.yml"
+
+dnf upgrade -y
 %end
