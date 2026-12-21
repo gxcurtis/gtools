@@ -6,6 +6,7 @@ ansible-navigator
 ansible-runner
 antsibull-changelog
 antsibull-docs
+mitogen
 molecule
 molecule-plugins
 
