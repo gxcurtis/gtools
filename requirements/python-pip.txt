@@ -30,6 +30,7 @@ cibuildwheel
 Cython
 hatch
 hatchling
+ipython
 mypy
 pip-tools
 pylint
@@ -50,6 +51,7 @@ fastapi
 flask
 scrapy
 selenium
+wagtail
 
 # Misc
 argcomplete
